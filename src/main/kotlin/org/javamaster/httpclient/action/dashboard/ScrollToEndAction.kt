@@ -14,8 +14,11 @@ class ScrollToEndAction : DashboardBaseAction(nls("scroll.to.end"), HttpIcons.SC
     override fun actionPerformed(e: AnActionEvent) {
         val editor = getHttpEditor(e)
 
+        val document = editor.document
+        val lastLineStartOffset = document.getLineStartOffset(document.lineCount - 1)
+
         val caret = editor.caretModel
-        caret.moveToOffset(editor.document.textLength)
+        caret.moveToOffset(lastLineStartOffset)
 
         editor.scrollingModel.scrollToCaret(ScrollType.CENTER)
     }
