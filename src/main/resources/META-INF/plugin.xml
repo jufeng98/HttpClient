@@ -74,6 +74,10 @@
     <change-notes>
         <![CDATA[
             <ul>
+                <li><b>8.5.5</b></li>
+                <ul>
+                    <li>修复 263 js语言注入不正常问题</li>
+                </ul>
                 <li><b>8.5.1</b></li>
                 <ul>
                     <li>新增功能: Mock ftp 服务</li>

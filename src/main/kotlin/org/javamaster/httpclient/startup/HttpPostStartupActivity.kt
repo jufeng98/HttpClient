@@ -29,12 +29,12 @@ class HttpPostStartupActivity : ProjectActivity {
 
         try {
             if (JavaScript.isAvailable()) {
-                if (JavaScript.isTsLibraryNotInstalled(project)) {
-                    try {
+                try {
+                    if (JavaScript.isTsLibraryNotInstalled(project)) {
                         JavaScript.installTsLibrary(project)
-                    } catch (t: Throwable) {
-                        logWarn("安装ts库错误", t)
                     }
+                } catch (t: Throwable) {
+                    logWarn("处理ts库错误", t)
                 }
 
                 if (JavaScript.isElementScopeNoRegister()) {

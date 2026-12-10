@@ -26,17 +26,24 @@ import java.util.List;
 public class JSElementResolveScopeProviderInvocationHandler implements InvocationHandler {
 
     @Override
-    public Object invoke(Object o, Method method, Object[] objects) throws Throwable {
+    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         Class<?> returnType = method.getReturnType();
+        if (returnType == GlobalSearchScope.class) {
+            return args == null || args.length == 0 ? null : getElementResolveScope((PsiElement) args[0]);
+        }
+
+        // 不能对代理对象本身 method.invoke,否则 equals/hashCode 会再次进入 invoke 造成无限递归
+        if (returnType == boolean.class) {
+            return proxy == args[0];
+        }
+        if (returnType == int.class) {
+            return System.identityHashCode(proxy);
+        }
         if (returnType == String.class) {
             return toString();
         }
 
-        if (returnType != GlobalSearchScope.class) {
-            return method.invoke(o, objects);
-        }
-
-        return getElementResolveScope((PsiElement) objects[0]);
+        return null;
     }
 
     @Override

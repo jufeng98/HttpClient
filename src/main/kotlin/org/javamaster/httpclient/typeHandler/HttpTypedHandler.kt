@@ -7,7 +7,6 @@ import com.intellij.openapi.editor.EditorModificationUtil
 import com.intellij.openapi.fileTypes.FileType
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.text.StringUtil
-import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
@@ -39,28 +38,22 @@ class HttpTypedHandler : TypedHandlerDelegate() {
         val charAfter = getCharAt(document, offset)
         if (charBefore == '{') {
             if (c == '%' && charAfter != '%') {
-                return this.addBrace(project, editor, document, "%\n    \n%}", 6)
+                return this.addBrace(editor, "%\n    \n%}", 6)
             }
 
             if (c == '{' && charAfter != '}') {
-                return this.addBrace(project, editor, document, "{}}", 1)
+                return this.addBrace(editor, "{}}", 1)
             }
         } else if (c == '{' && charAfter != '{' && couldCompleteToMessageBody(elementAtOffset, document, offset)) {
-            return this.addBrace(project, editor, document, "{}", 1)
+            return this.addBrace(editor, "{}", 1)
         }
 
         return Result.CONTINUE
     }
 
-    private fun addBrace(project: Project, editor: Editor, document: Document, s: String, caretShift: Int): Result {
-        val documentManager = PsiDocumentManager.getInstance(project)
-        if (documentManager != null) {
-            EditorModificationUtil.insertStringAtCaret(editor, s, true, caretShift)
-            documentManager.commitDocument(document)
-            return Result.STOP
-        } else {
-            return Result.CONTINUE
-        }
+    private fun addBrace(editor: Editor, s: String, caretShift: Int): Result {
+        EditorModificationUtil.insertStringAtCaret(editor, s, true, caretShift)
+        return Result.STOP
     }
 
     private fun getCharAt(document: Document, offset: Int): Char {

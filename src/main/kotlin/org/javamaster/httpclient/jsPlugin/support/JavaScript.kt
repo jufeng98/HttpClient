@@ -2,11 +2,11 @@ package org.javamaster.httpclient.jsPlugin.support
 
 import com.intellij.ide.plugins.IdeaPluginDescriptor
 import com.intellij.ide.plugins.PluginManager
+import com.intellij.lang.Language
 import com.intellij.lang.injection.InjectedLanguageManager
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.extensions.PluginId
 import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.fileTypes.LanguageFileType
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.NotNullLazyValue
 import com.intellij.openapi.vfs.VirtualFile
@@ -32,9 +32,42 @@ import java.util.*
  */
 object JavaScript {
 
+    private const val JS_PLUGIN_ID = "JavaScript"
+
     private val pluginClassLoader by lazy {
-        val plugin = findPlugin() ?: return@lazy null
-        plugin.pluginClassLoader
+        findClassLoaderForJs("com.intellij.lang.javascript.psi.JSCallExpression")
+    }
+
+    /**
+     * IDEA 2026.3+ 将 JS 插件类拆分到多个模块 jar 中,主插件 ClassLoader
+     * 由于 ResolveScopeManager 限制无法加载这些类,需要找到真正能加载 JS 类的 ClassLoader。
+     */
+    private fun findClassLoaderForJs(@Suppress("SameParameterValue") clzName: String): ClassLoader? {
+        val candidates = mutableListOf<ClassLoader>()
+
+        // getPluginDescriptorOrPlatformByClassName 标记了 ApiStatus.Internal, 用反射调用规避编译期依赖
+        try {
+            val coreClass = Class.forName("com.intellij.ide.plugins.PluginManagerCore")
+            val method = coreClass.getMethod("getPluginDescriptorOrPlatformByClassName", String::class.java)
+            val descriptor = method.invoke(null, clzName)
+            if (descriptor is IdeaPluginDescriptor && descriptor.pluginId.idString == JS_PLUGIN_ID) {
+                descriptor.pluginClassLoader?.let { candidates.add(it) }
+            }
+        } catch (_: Throwable) {
+        }
+
+        findPlugin()?.pluginClassLoader?.let { candidates.add(it) }
+
+        Language.findLanguageByID("JavaScript")?.javaClass?.classLoader?.let { candidates.add(it) }
+
+        return candidates.firstOrNull { loader ->
+            try {
+                loader.loadClass(clzName)
+                true
+            } catch (_: ClassNotFoundException) {
+                false
+            }
+        }
     }
 
     val clzJSCallExpression by lazy {
@@ -71,16 +104,8 @@ object JavaScript {
     }
 
     val jsLanguage by lazy {
-        val plugin = findPlugin() ?: return@lazy null
-        val pluginClassLoader = plugin.pluginClassLoader ?: return@lazy null
-
-        val name = "com.intellij.lang.javascript.JavaScriptSupportLoader"
-        val clz = pluginClassLoader.loadClass(name)
-
-        val field = ReflectionUtils.findField(clz, "JAVASCRIPT")
-        val languageFileType = field.get(null) as LanguageFileType
-
-        languageFileType.language
+        if (findPlugin() == null) return@lazy null
+        Language.findLanguageByID("JavaScript")
     }
 
     fun referenceToJsVariable(element: PsiElement): Boolean? {
@@ -160,7 +185,7 @@ object JavaScript {
     }
 
     private fun findPlugin(): IdeaPluginDescriptor? {
-        val pluginId = PluginId.findId("JavaScript") ?: return null
+        val pluginId = PluginId.findId(JS_PLUGIN_ID) ?: return null
         return PluginManager.getInstance().findEnabledPlugin(pluginId)
     }
 
@@ -236,40 +261,44 @@ object JavaScript {
     }
 
     fun isElementScopeNoRegister(): Boolean {
-        val application = ApplicationManager.getApplication()
-        var method = ReflectionUtils.findMethod(application.javaClass, "getExtensionArea")
+        val extensionPoint = getElementScopeExtensionPoint() ?: return true
 
-        val extensionArea = method.invoke(application)
-
-        method = ReflectionUtils.findMethod(extensionArea.javaClass, "getExtensionPoint", String::class.java)
-        val extensionPoint = method.invoke(extensionArea, "JavaScript.elementScopeProvider")
-
-        method = ReflectionUtils.findMethod(extensionPoint.javaClass, "getExtensionList")
+        val method = ReflectionUtils.findMethod(extensionPoint.javaClass, "getExtensionList")
         val extensionList = method.invoke(extensionPoint) as List<*>
 
         return extensionList.none { it.toString() == JSElementResolveScopeProviderInvocationHandler::class.java.simpleName }
     }
 
     fun registerElementScopeProvider() {
+        val extensionPoint = getElementScopeExtensionPoint() ?: return
+
+        // 2026.3+ JS 插件接口被拆到独立模块 jar,不同 ClassLoader 加载的同一接口 Class 对象不同。
+        // 必须用扩展点自身 getExtensionClass() 返回的 Class 创建代理,
+        // 否则 ExtensionPointImpl.checkExtensionType 的 isInstance 校验失败,注册抛出 RuntimeException。
+        val getExtensionClassMethod = ReflectionUtils.findMethod(extensionPoint.javaClass, "getExtensionClass")
+        val extensionClass = getExtensionClassMethod?.invoke(extensionPoint) as? Class<*> ?: return
+
         val myJSElementResolveScopeProvider = Proxy.newProxyInstance(
-            pluginClassLoader,
-            arrayOf(pluginClassLoader!!.loadClass("com.intellij.lang.javascript.psi.resolve.JSElementResolveScopeProvider")),
+            extensionClass.classLoader,
+            arrayOf(extensionClass),
             JSElementResolveScopeProviderInvocationHandler()
         )
 
-        registerExtension("JavaScript.elementScopeProvider", myJSElementResolveScopeProvider)
+        registerExtension(extensionPoint, myJSElementResolveScopeProvider)
     }
 
-    fun registerExtension(key: String, extensionObj: Any) {
+    private fun getElementScopeExtensionPoint(): Any? {
         val application = ApplicationManager.getApplication()
-        var method = ReflectionUtils.findMethod(application.javaClass, "getExtensionArea")
-
+        val method = ReflectionUtils.findMethod(application.javaClass, "getExtensionArea") ?: return null
         val extensionArea = method.invoke(application)
+        val getExtensionPointMethod =
+            ReflectionUtils.findMethod(extensionArea.javaClass, "getExtensionPoint", String::class.java)
+                ?: return null
+        return getExtensionPointMethod.invoke(extensionArea, "JavaScript.elementScopeProvider")
+    }
 
-        method = ReflectionUtils.findMethod(extensionArea.javaClass, "getExtensionPoint", String::class.java)
-        val extensionPoint = method.invoke(extensionArea, key)
-
-        method = extensionPoint.javaClass.methods.first { it.name == "registerExtension" && it.parameterCount == 1 }
+    fun registerExtension(extensionPoint: Any, extensionObj: Any) {
+        val method = extensionPoint.javaClass.methods.first { it.name == "registerExtension" && it.parameterCount == 1 }
         method.isAccessible = true
         method.invoke(extensionPoint, extensionObj)
     }
@@ -361,9 +390,47 @@ object JavaScript {
         return pluginClassLoader != null
     }
 
+    /**
+     * 2026.3+ JS 插件类被拆到多个模块 jar，每个模块有独立的 ClassLoader。
+     * 收集所有模块 ClassLoader，加载类时逐个尝试，避免 ClassNotFoundException。
+     */
+    private val jsClassLoaders by lazy {
+        val loaders = mutableListOf<ClassLoader>()
+
+        findPlugin()?.pluginClassLoader?.let { loaders.add(it) }
+        pluginClassLoader?.let { loaders.add(it) }
+        Language.findLanguageByID("JavaScript")?.javaClass?.classLoader?.let { loaders.add(it) }
+
+        try {
+            val descriptor = findPlugin()
+            if (descriptor != null) {
+                val getContentModules = ReflectionUtils.findMethod(descriptor.javaClass, "getContentModules")
+                val modules = getContentModules?.invoke(descriptor) as? List<*>
+                modules?.forEach { module ->
+                    if (module == null) return@forEach
+                    try {
+                        val getLoader = ReflectionUtils.findMethod(module.javaClass, "getPluginClassLoader")
+                        (getLoader?.invoke(module) as? ClassLoader)?.let { loaders.add(it) }
+                    } catch (_: Throwable) {
+                    }
+                }
+            }
+        } catch (_: Throwable) {
+        }
+
+        loaders.distinct()
+    }
+
     private fun findMethod(className: String, methodName: String, vararg parameterTypes: Class<*>?): Method {
-        var clz = pluginClassLoader!!.loadClass(className)
-        var declaredMethod = ReflectionUtils.findMethod(clz, methodName, *parameterTypes)
-        return declaredMethod
+        val clz = jsClassLoaders.firstNotNullOfOrNull { loader ->
+            try {
+                loader.loadClass(className)
+            } catch (_: ClassNotFoundException) {
+                null
+            }
+        } ?: throw ClassNotFoundException(className)
+
+        return ReflectionUtils.findMethod(clz, methodName, *parameterTypes)
+            ?: throw NoSuchMethodException("$className.$methodName")
     }
 }
