@@ -10,7 +10,7 @@ import org.javamaster.httpclient.utils.FileTopUtils.initFileStatus
 /**
  * @author yudong
  */
-object HttpFileEditorManagerListener : FileEditorManagerListener {
+class HttpFileEditorManagerListener : FileEditorManagerListener {
 
     override fun fileOpened(source: FileEditorManager, file: VirtualFile) {
         application.executeOnPooledThread {

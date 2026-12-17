@@ -355,6 +355,12 @@
     <depends>com.intellij.modules.platform</depends>
     <depends optional="true" config-file="httpclient-web-calm.xml">ris58h.webcalm</depends>
 
+    <projectListeners>
+        <!-- 声明式注册, 插件卸载/热更新时由平台自动注销旧实例, 避免旧 ClassLoader 的监听器继续收到事件 -->
+        <listener class="org.javamaster.httpclient.listener.HttpFileEditorManagerListener"
+                  topic="com.intellij.openapi.fileEditor.FileEditorManagerListener"/>
+    </projectListeners>
+
     <applicationListeners>
         <listener class="org.javamaster.httpclient.listener.HttpDynamicPluginListener"
                   topic="com.intellij.ide.plugins.DynamicPluginListener"/>
