@@ -21,6 +21,7 @@ import com.intellij.psi.util.PsiTreeUtil.findChildrenOfType
 import com.intellij.psi.util.PsiTreeUtil.getChildOfType
 import org.javamaster.httpclient.handler.JSElementResolveScopeProviderInvocationHandler
 import org.javamaster.httpclient.jsPlugin.JsFacade
+import org.javamaster.httpclient.logger.HttpRequestLogger.logInfo
 import org.javamaster.httpclient.psi.HttpScriptBody
 import org.javamaster.httpclient.utils.ReflectionUtils
 import java.lang.reflect.Method
@@ -301,6 +302,8 @@ object JavaScript {
         val method = extensionPoint.javaClass.methods.first { it.name == "registerExtension" && it.parameterCount == 1 }
         method.isAccessible = true
         method.invoke(extensionPoint, extensionObj)
+
+        logInfo("完成注册范围提供者 ${JSElementResolveScopeProviderInvocationHandler::class.java.simpleName}")
     }
 
     fun createTsVirtualFilePointers(): Array<LightFilePointer> {
@@ -384,6 +387,8 @@ object JavaScript {
         }
 
         declaredField.set(jsPredefinedLibrariesData, myLibraryFilesNew)
+
+        logInfo("完成注册 HttpRequest PrePost Js Handler 库")
     }
 
     fun isAvailable(): Boolean {

@@ -31,7 +31,7 @@ class VariableResolver(
     private val selectedEnv: String?,
     private val project: Project,
 ) {
-    val httpFileParentPath = httpFile.virtualFile.parent.path
+    val httpFileParentPath = httpFile.virtualFile?.parent?.path
 
     val fileScopeVariableMap = getFileGlobalVariables()
 

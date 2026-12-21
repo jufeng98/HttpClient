@@ -23,6 +23,7 @@ import org.javamaster.httpclient.resolve.VariableResolver.Companion.VARIABLE_PAT
 import org.javamaster.httpclient.resolve.VariableResolver.Companion.escapeRegexp
 import org.javamaster.httpclient.ui.HttpEditorTopForm
 import org.javamaster.httpclient.utils.ConfigUtils
+import org.javamaster.httpclient.utils.HttpUtils
 import org.javamaster.httpclient.utils.HttpUtils.computeReadAction
 import java.io.File
 
@@ -71,7 +72,7 @@ class EnvFileService(val project: Project) {
         return jsonValue.propertyList.map { it.name }.toList()
     }
 
-    fun getEnvValue(key: String, selectedEnv: String?, httpFileParentPath: String): String? {
+    fun getEnvValue(key: String, selectedEnv: String?, httpFileParentPath: String?): String? {
         var envValue = getEnvValue(key, selectedEnv, httpFileParentPath, PRIVATE_ENV_FILE_NAME)
         if (envValue != null) {
             return envValue
@@ -109,7 +110,7 @@ class EnvFileService(val project: Project) {
         return getEnvEleObj(key, COMMON_ENV_NAME, httpFileParentPath, ENV_FILE_NAME, project)
     }
 
-    fun getEnv(selectedEnv: String?, httpFileParentPath: String): JsonObject? {
+    fun getEnv(selectedEnv: String?, httpFileParentPath: String?): JsonObject? {
         var env = getEnvEle(selectedEnv, httpFileParentPath, PRIVATE_ENV_FILE_NAME, project)
         if (env != null) {
             return env
@@ -163,7 +164,7 @@ class EnvFileService(val project: Project) {
     private fun getEnvValue(
         key: String,
         selectedEnv: String?,
-        httpFileParentPath: String,
+        httpFileParentPath: String?,
         envFileName: String,
     ): String? {
         val literal = getEnvEleLiteral(key, selectedEnv, httpFileParentPath, envFileName, project) ?: return null
@@ -238,7 +239,7 @@ class EnvFileService(val project: Project) {
             return project.getService(EnvFileService::class.java)
         }
 
-        private fun resolveValue(value: String, httpFileParentPath: String): String {
+        private fun resolveValue(value: String, httpFileParentPath: String?): String {
             val matcher = VARIABLE_PATTERN.matcher(value)
 
             return matcher.replaceAll {
@@ -385,13 +386,15 @@ class EnvFileService(val project: Project) {
 
             val map = linkedMapOf<String, String>()
 
-            jsonValue.propertyList
-                .forEach {
-                    val envValue = envFileService.getEnvValue(it.name, selectedEnv, httpFileParentPath)
-                    if (envValue != null) {
-                        map[it.name] = envValue
+            HttpUtils.runReadAction {
+                jsonValue.propertyList
+                    .forEach {
+                        val envValue = envFileService.getEnvValue(it.name, selectedEnv, httpFileParentPath)
+                        if (envValue != null) {
+                            map[it.name] = envValue
+                        }
                     }
-                }
+            }
 
             return map
         }
@@ -463,7 +466,7 @@ class EnvFileService(val project: Project) {
         private fun getEnvEleLiteral(
             key: String,
             selectedEnv: String?,
-            httpFileParentPath: String,
+            httpFileParentPath: String?,
             envFileName: String,
             project: Project,
         ): JsonLiteral? {
@@ -530,7 +533,7 @@ class EnvFileService(val project: Project) {
 
         private fun getEnvEle(
             selectedEnv: String?,
-            httpFileParentPath: String,
+            httpFileParentPath: String?,
             envFileName: String,
             project: Project,
         ): JsonObject? {
@@ -572,7 +575,7 @@ class EnvFileService(val project: Project) {
 
         private fun getEnvJsonProperty(
             selectedEnv: String?,
-            httpFileParentPath: String,
+            httpFileParentPath: String?,
             envFileName: String,
             project: Project,
         ): JsonProperty? {
@@ -615,7 +618,7 @@ class EnvFileService(val project: Project) {
             }
         }
 
-        fun getEnvJsonFile(envFileName: String, httpFileParentPath: String, project: Project): JsonFile? {
+        fun getEnvJsonFile(envFileName: String, httpFileParentPath: String?, project: Project): JsonFile? {
             val basePath = project.basePath ?: return null
 
             val projectDir = LocalFileSystem.getInstance().findFileByPath(basePath) ?: return null
@@ -625,10 +628,14 @@ class EnvFileService(val project: Project) {
 
         private fun getEnvJsonFile(
             envFileName: String,
-            parentPath: String,
+            parentPath: String?,
             project: Project,
             projectDir: VirtualFile,
         ): JsonFile? {
+            if (parentPath == null) {
+                return null
+            }
+
             val dir = VfsUtil.findFileByIoFile(File(parentPath), true) ?: return null
 
             val virtualFile = dir.findFile(envFileName)

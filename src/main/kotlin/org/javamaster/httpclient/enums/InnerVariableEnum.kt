@@ -36,7 +36,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("alphabetic.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -54,7 +54,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("alphanumeric.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -72,7 +72,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("hexadecimal.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -90,7 +90,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("numeric.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -108,7 +108,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("numeric.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -126,7 +126,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("numeric.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -144,7 +144,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("uuid.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return UUID.randomUUID().toString()
         }
     },
@@ -153,7 +153,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("randomInt.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return ThreadLocalRandom.current().nextInt(0, 1000).toString()
         }
     },
@@ -162,7 +162,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("integer.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 2 || args[0] !is Int || args[1] !is Int) {
                 return ThreadLocalRandom.current().nextInt(0, 1000).toString()
             }
@@ -181,7 +181,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("float.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 2) {
                 return ThreadLocalRandom.current().nextFloat(0F, 1000F).toString()
             }
@@ -204,7 +204,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("float.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 2) {
                 return ThreadLocalRandom.current().nextDouble(0.0, 1000.0).toString()
             }
@@ -227,7 +227,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("timestamp.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return System.currentTimeMillis().toString()
         }
     },
@@ -236,7 +236,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("timestampFull.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 3 || args[0] !is Int || args[1] !is Int || args[2] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -261,7 +261,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("isoTimestamp.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return DateFormatUtils.format(Date(), "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", TimeZone.getDefault())
         }
     },
@@ -270,7 +270,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("datetime.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return DateFormatUtils.format(Date(), HttpConsts.JAVA_DATE_PATTERN, TimeZone.getDefault())
         }
     },
@@ -279,7 +279,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("timestampDate.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -300,7 +300,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 uuid"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return UUID.randomUUID().toString()
         }
     },
@@ -309,7 +309,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("date.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.isEmpty() || args[0] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -339,7 +339,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("imageToBase64.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is String) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -365,7 +365,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return IMAGE_TO_BASE64.typeText()
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return IMAGE_TO_BASE64.exec(variableName, httpFileParentPath, *args)
         }
 
@@ -378,7 +378,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("readString.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is String) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -399,7 +399,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("address.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -408,7 +408,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 ancient"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -417,7 +417,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 beer"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -426,7 +426,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("bool.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -435,7 +435,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("book.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -444,7 +444,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 business"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -453,7 +453,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 chuck norris"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -462,7 +462,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 code"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -471,7 +471,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 email"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return RandomStringUtils.faker().internet().emailAddress()
         }
     },
@@ -480,7 +480,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 color"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -489,7 +489,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 commerce"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -498,7 +498,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("company.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -507,7 +507,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 crypto"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -516,7 +516,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 date and time"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName.replace("dateAndTime", "date"), *args)
         }
     },
@@ -525,7 +525,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 educator"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -534,7 +534,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 finance"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -543,7 +543,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 hacker"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -552,7 +552,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 id number"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -561,7 +561,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 lorem"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -570,7 +570,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("name.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -579,7 +579,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("app.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -588,7 +588,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 options"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -597,7 +597,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 phone number"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -606,7 +606,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 shakespeare"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -615,7 +615,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("hero.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -624,7 +624,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("nation.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -633,7 +633,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("university.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -642,7 +642,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 internet 相关"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -651,7 +651,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 animal"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -660,7 +660,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成范围内数字,用法${methodName}(10, 1000)"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 2 || args[0] !is Int || args[1] !is Int) {
                 return RandomStringUtils.faker().number().numberBetween(0, 1000).toString()
             }
@@ -680,7 +680,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 team"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -689,7 +689,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "生成 programmingLanguage"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return callFakerMethod(variableName, *args)
         }
     },
@@ -698,7 +698,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("pick.desc", methodName, methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.isEmpty()) {
                 throw IllegalArgumentException("$methodName must to past arguments.${typeText()}")
             }
@@ -715,7 +715,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("repeat.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 2 || args[0] !is String || args[1] !is Int) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -736,7 +736,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return "将对象序列化为JSON,用法:${methodName}('name'),name为js全局或请求变量名"
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             throw UnsupportedOperationException()
         }
 
@@ -749,7 +749,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("eval.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is String) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -775,7 +775,7 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("exec.desc", methodName)
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             if (args.size != 1 || args[0] !is String) {
                 throw IllegalArgumentException(nls("method.wrong.args", methodName, typeText()))
             }
@@ -808,16 +808,20 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("mvnTarget.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return exec(httpFileParentPath, ProjectUtil.getActiveProject() ?: return "") ?: return ""
         }
 
-        override fun exec(httpFileParentPath: String, project: Project): String? {
+        override fun exec(httpFileParentPath: String?, project: Project): String? {
             val triple = HttpEditorTopForm.getTriple(project)
 
             var module = if (triple != null) {
                 triple.third
             } else {
+                if (httpFileParentPath == null) {
+                    return null
+                }
+
                 val virtualFile = VfsUtil.findFileByIoFile(File(httpFileParentPath), false)
                 if (virtualFile != null) {
                     ModuleUtil.findModuleForFile(virtualFile, project)
@@ -840,11 +844,11 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("projectRoot.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return ProjectUtil.getActiveProject()?.basePath ?: ""
         }
 
-        override fun exec(httpFileParentPath: String, project: Project): String? {
+        override fun exec(httpFileParentPath: String?, project: Project): String? {
             return project.basePath
         }
     },
@@ -853,11 +857,11 @@ enum class InnerVariableEnum(val methodName: String) {
             return nls("historyFolder.desc")
         }
 
-        override fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String {
+        override fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String {
             return exec("", ProjectUtil.getActiveProject() ?: return "") ?: return ""
         }
 
-        override fun exec(httpFileParentPath: String, project: Project): String? {
+        override fun exec(httpFileParentPath: String?, project: Project): String? {
             val basePath = project.basePath ?: return null
 
             return "$basePath/.idea/httpClient"
@@ -867,9 +871,9 @@ enum class InnerVariableEnum(val methodName: String) {
 
     abstract fun typeText(): String
 
-    abstract fun exec(variableName: String, httpFileParentPath: String, vararg args: Any): String
+    abstract fun exec(variableName: String, httpFileParentPath: String?, vararg args: Any): String
 
-    open fun exec(httpFileParentPath: String, project: Project): String? {
+    open fun exec(httpFileParentPath: String?, project: Project): String? {
         return null
     }
 

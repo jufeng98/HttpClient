@@ -495,12 +495,12 @@ object HttpUtils {
         return list
     }
 
-    fun constructFilePath(filePath: String, parentPath: String): String {
+    fun constructFilePath(filePath: String, parentPath: String?): String {
         return if (filePath.startsWith("/") || (filePath.length > 1 && filePath[1] == ':')) {
             // 绝对路径
             filePath
         } else {
-            "$parentPath/$filePath"
+            "${parentPath ?: ""}/$filePath"
         }
     }
 
