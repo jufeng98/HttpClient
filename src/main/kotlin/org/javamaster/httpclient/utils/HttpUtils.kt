@@ -665,9 +665,11 @@ object HttpUtils {
     }
 
     fun getTargetHttpMethod(httpFilePath: String, runConfigName: String, project: Project): HttpMethod? {
-        var virtualFile = findVirtualFile(httpFilePath) ?: return null
+        val virtualFile = findVirtualFile(httpFilePath) ?: return null
 
-        val httpFile = PsiUtil.getPsiFile(project, virtualFile) as? HttpFile ?: return null
+        if (!virtualFile.isValid) return null
+
+        val httpFile = PsiManager.getInstance(project).findFile(virtualFile) as? HttpFile ?: return null
 
         val httpMethods = httpFile.getHttpMethods()
 
